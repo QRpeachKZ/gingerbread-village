@@ -1,150 +1,1108 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Gingerbread Village</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1f2a; }
-  .scene {
-    position: relative; width: 100vw; height: 100vh;
-    background: radial-gradient(ellipse at 50% 18%, #1d4a5e 0%, #0b1f2a 62%, #061219 100%);
-    font-family: Georgia, 'Times New Roman', serif;
-  }
-  .moon {
-    position: absolute; top: 8%; right: 12%; width: 110px; height: 110px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 36%, #fff8e1, #ffe9b0 58%, #f3cf82);
-    box-shadow: 0 0 60px 18px rgba(255, 232, 170, .28);
-  }
-  .snow-ground {
-    position: absolute; bottom: 0; left: 0; right: 0; height: 34%;
-    background: radial-gradient(ellipse at 50% 0%, #f4fbff 0%, #dcecf5 48%, #b9d2e0 100%);
-    border-radius: 50% 50% 0 0 / 22% 22% 0 0;
-  }
-  .snow-ground::after {
-    content: ""; position: absolute; inset: 0;
-    background: radial-gradient(ellipse at 20% 30%, #ffffff 0 18%, transparent 19%),
-                radial-gradient(ellipse at 62% 18%, #ffffff 0 14%, transparent 15%),
-                radial-gradient(ellipse at 85% 40%, #ffffff 0 12%, transparent 13%);
-    opacity: .75;
-  }
-  .title {
-    position: absolute; top: 7%; left: 50%; transform: translateX(-50%);
-    color: #ffe9c4; font-size: 44px; letter-spacing: .06em; text-shadow: 0 3px 0 #7a3b1f, 0 0 26px rgba(255, 190, 120, .35);
-    white-space: nowrap;
-  }
-  .title small { display:block; text-align:center; font-size: 16px; letter-spacing: .22em; color:#9fd3e8; text-shadow:none; margin-top:6px; font-family: -apple-system, Segoe UI, sans-serif; }
-  .row { position: absolute; bottom: 21%; left: 0; right: 0; display: flex; align-items: flex-end; justify-content: center; gap: 44px; }
-  .house { position: relative; filter: drop-shadow(0 14px 10px rgba(0,0,0,.35)); }
-  .house .body {
-    position: relative; border-radius: 10px 10px 6px 6px;
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 18px, transparent 18px 38px),
-      linear-gradient(180deg, #c8814a 0%, #a95f31 55%, #8d4a24 100%);
-    border: 4px solid #7a3b1f;
-  }
-  .house .roof {
-    position: relative; margin: 0 auto -6px; width: 118%; left: -9%;
-    background: linear-gradient(180deg, #fffaf2, #f1e3d3);
-    border-radius: 14px 14px 4px 4px;
-    box-shadow: inset 0 -12px 0 #e4cdb6;
-  }
-  .house .roof::after {
-    content: ""; position: absolute; left: 6%; right: 6%; bottom: 8px; height: 10px;
-    background: repeating-linear-gradient(90deg, #fff 0 14px, #efdfcc 14px 20px);
-    border-radius: 6px;
-  }
-  .house .window {
-    position: absolute; border-radius: 4px;
-    background: radial-gradient(circle at 50% 45%, #fff3b0, #ffca4d 70%);
-    box-shadow: 0 0 16px rgba(255, 200, 80, .75);
-  }
-  .house .door { position: absolute; background: #6b3118; border-radius: 6px 6px 2px 2px; }
-  .house .icing { position: absolute; background: #fffaf2; border-radius: 8px; }
-  .candy-cane { width: 14px; height: 74px; border-radius: 8px;
-    background: repeating-linear-gradient(45deg, #e63946 0 9px, #fff 9px 18px); }
-  .candy-cane::before { content:""; display:block; width: 34px; height: 14px; border-radius: 8px; margin-left: -20px;
-    background: repeating-linear-gradient(45deg, #e63946 0 9px, #fff 9px 18px); }
-  .tree { position: relative; width: 0; height: 0; }
-  .tree i { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 50%; background: #2f8f5b; box-shadow: inset -4px -4px 0 rgba(0,0,0,.18); }
-  .tree .dot { position:absolute; width: 9px; height: 9px; border-radius: 50%; }
-  .flake { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .8; animation: fall linear infinite; }
-  @keyframes fall {
-    0%   { transform: translateY(-10vh) translateX(0); opacity: 0; }
-    12%  { opacity: .9; }
-    100% { transform: translateY(110vh) translateX(40px); opacity: 0; }
-  }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gingerbread Village</title>
+  <style>
+    /* =========================================================================
+       Layout & Atmosphere
+       Full-viewport deep winter sky that scales cleanly from 1080x1080 square
+       posters to wide desktop monitors with zero clipping or letterboxing.
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #081823;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #071620 0%, #0f2d3d 48%, #1c4c60 76%, #265b70 100%);
+    }
+
+    #village-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* Full-viewport snow overlay rendered smoothly on <canvas> */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Typography inside the SVG header */
+    .title-main {
+      font-family: Georgia, "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      fill: #ffefc8;
+    }
+
+    .title-shadow {
+      font-family: Georgia, "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      fill: #5a2710;
+      opacity: 0.85;
+    }
+
+    .title-sub {
+      font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", "Liberation Sans", "DejaVu Sans", sans-serif;
+      font-size: 16.5px;
+      font-weight: 500;
+      letter-spacing: 0.23em;
+      fill: #a8d9ee;
+    }
+
+    /* Gentle ambient animations */
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--base-op, 0.88); }
+      50%      { opacity: var(--low-op, 0.28); }
+    }
+
+    .star-twinkle {
+      animation: twinkle var(--dur, 4.5s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes windowPulse {
+      0%, 100% { opacity: 0.72; }
+      50%      { opacity: 0.96; }
+    }
+
+    .window-bloom {
+      animation: windowPulse 4.8s ease-in-out infinite;
+    }
+
+    @keyframes smokeDrift {
+      0%   { opacity: 0; transform: translate(0px, 8px) scale(0.75); }
+      25%  { opacity: 0.34; }
+      75%  { opacity: 0.18; }
+      100% { opacity: 0; transform: translate(24px, -54px) scale(1.45); }
+    }
+
+    .smoke-puff {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: smokeDrift 7.5s ease-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .star-twinkle,
+      .window-bloom,
+      .smoke-puff {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
-<div class="scene">
-  <div class="moon"></div>
-  <div class="title">Gingerbread Village<small>WARM HOUSES · SWEET ROOFS · FRESH SNOW</small></div>
-  <div class="snow-ground"></div>
+  <main class="stage" aria-label="Gingerbread Village winter night scene">
+    <!-- =======================================================================
+         Main Vector Illustration
+         viewBox 0..1080 square maps 1:1 on 1080x1080 posters while oversized sky
+         and snow hills extend seamlessly on wider desktop viewports (1440x900).
+         ======================================================================= -->
+    <svg id="village-svg" viewBox="0 0 1080 1080" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="scene-title scene-desc">
+      <title id="scene-title">Gingerbread Village</title>
+      <desc id="scene-desc">A cozy winter night scene with a glowing moon, stars, three differently sized gingerbread houses with dripping icing roofs and glowing windows, gumdrop trees with ornaments, a red-and-white candy cane, and gentle falling snow.</desc>
 
-  <div class="row">
-    <!-- small house -->
-    <div class="house">
-      <div class="roof" style="height: 64px; width: 150px; margin-left:-18px"></div>
-      <div class="body" style="width: 118px; height: 128px;">
-        <div class="window" style="left: 14px; top: 22px; width: 30px; height: 32px"></div>
-        <div class="window" style="right: 14px; top: 22px; width: 30px; height: 32px"></div>
-        <div class="door" style="left: 42px; bottom: 0; width: 34px; height: 52px"></div>
-        <div class="icing" style="left: 8px; bottom: 62px; width: 100px; height: 8px; opacity:.9"></div>
-      </div>
-    </div>
+      <defs>
+        <!-- Deep navy-teal winter night sky -->
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#061520" />
+          <stop offset="32%"  stop-color="#0c2635" />
+          <stop offset="68%"  stop-color="#163f52" />
+          <stop offset="100%" stop-color="#23576b" />
+        </linearGradient>
 
-    <!-- main house -->
-    <div class="house">
-      <div class="roof" style="height: 96px; width: 250px; margin-left:-30px"></div>
-      <div class="body" style="width: 196px; height: 178px;">
-        <div class="window" style="left: 22px; top: 30px; width: 44px; height: 44px"></div>
-        <div class="window" style="right: 22px; top: 30px; width: 44px; height: 44px"></div>
-        <div class="door" style="left: 76px; bottom: 0; width: 46px; height: 74px; border-radius: 6px 6px 2px 2px"></div>
-        <div class="icing" style="left: 12px; bottom: 92px; width: 170px; height: 10px"></div>
-        <div class="icing" style="left: 12px; bottom: 0px; width: 170px; height: 8px; opacity:.85"></div>
-      </div>
-    </div>
+        <!-- Soft luminous twilight behind the village -->
+        <radialGradient id="horizon-glow" cx="50%" cy="74%" r="52%">
+          <stop offset="0%"   stop-color="#35748a" stop-opacity="0.42" />
+          <stop offset="55%"  stop-color="#1d4d61" stop-opacity="0.16" />
+          <stop offset="100%" stop-color="#0c2635" stop-opacity="0" />
+        </radialGradient>
 
-    <!-- tree -->
-    <div class="tree">
-      <i style="bottom: 0;   width: 86px; height: 86px;"></i>
-      <i style="bottom: 52px; width: 66px; height: 66px;"></i>
-      <i style="bottom: 98px; width: 46px; height: 46px;"></i>
-      <span class="dot" style="bottom: 22px; left: 38%; background:#e63946"></span>
-      <span class="dot" style="bottom: 70px; left: 56%; background:#ffd166"></span>
-      <span class="dot" style="bottom: 112px; left: 46%; background:#8ecae6"></span>
-    </div>
+        <!-- Glowing moon gradients -->
+        <radialGradient id="moon-aura-outer" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffe9ad" stop-opacity="0.34" />
+          <stop offset="48%"  stop-color="#f7d282" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#f7d282" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="moon-aura-inner" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#fff8de" stop-opacity="0.58" />
+          <stop offset="62%"  stop-color="#ffe194" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#ffe194" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="moon-disc" cx="38%" cy="34%" r="68%">
+          <stop offset="0%"   stop-color="#fffdf4" />
+          <stop offset="58%"  stop-color="#ffefbf" />
+          <stop offset="100%" stop-color="#ecc776" />
+        </radialGradient>
 
-    <!-- small house right -->
-    <div class="house">
-      <div class="roof" style="height: 70px; width: 170px; margin-left:-20px"></div>
-      <div class="body" style="width: 132px; height: 146px;">
-        <div class="window" style="left: 16px; top: 26px; width: 34px; height: 36px"></div>
-        <div class="window" style="right: 16px; top: 26px; width: 34px; height: 36px"></div>
-        <div class="door" style="left: 48px; bottom: 0; width: 36px; height: 60px"></div>
-        <div class="icing" style="left: 10px; bottom: 70px; width: 112px; height: 9px; opacity:.9"></div>
-      </div>
-    </div>
+        <!-- Snow ground & distant winter hills -->
+        <linearGradient id="snow-far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#cfe4f0" />
+          <stop offset="100%" stop-color="#9cbcd0" />
+        </linearGradient>
+        <linearGradient id="snow-main" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#fbfdff" />
+          <stop offset="28%"  stop-color="#edf6fc" />
+          <stop offset="68%"  stop-color="#d5e8f3" />
+          <stop offset="100%" stop-color="#bcd5e5" />
+        </linearGradient>
+        <linearGradient id="snow-drift" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="50%"  stop-color="#ffffff" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
 
-    <div class="candy-cane"></div>
-  </div>
-</div>
-<script>
-  // falling snow
-  const scene = document.querySelector('.scene');
-  for (let i = 0; i < 70; i++) {
-    const f = document.createElement('div');
-    f.className = 'flake';
-    f.style.left = Math.random() * 100 + 'vw';
-    f.style.top = (-Math.random() * 100) + 'vh';
-    const s = 3 + Math.random() * 5;
-    f.style.width = s + 'px';
-    f.style.height = s + 'px';
-    f.style.animationDuration = (7 + Math.random() * 9) + 's';
-    f.style.animationDelay = (-Math.random() * 12) + 's';
-    f.style.opacity = 0.35 + Math.random() * 0.55;
-    scene.appendChild(f);
-  }
-</script>
+        <!-- Warm gingerbread biscuit walls -->
+        <linearGradient id="gb-wall" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"   stop-color="#cf874d" />
+          <stop offset="52%"  stop-color="#b56a35" />
+          <stop offset="100%" stop-color="#8f4b21" />
+        </linearGradient>
+        <linearGradient id="gb-side-shade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="#6b3214" stop-opacity="0" />
+          <stop offset="100%" stop-color="#5c280f" stop-opacity="0.28" />
+        </linearGradient>
+        <linearGradient id="gb-gable-dark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#8b4821" />
+          <stop offset="100%" stop-color="#693315" />
+        </linearGradient>
+
+        <!-- Creamy snow-icing roof & drips -->
+        <linearGradient id="icing-roof" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#fffefb" />
+          <stop offset="62%"  stop-color="#faf0e2" />
+          <stop offset="100%" stop-color="#ebd9c3" />
+        </linearGradient>
+        <linearGradient id="icing-stripe-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#fffdf9" />
+          <stop offset="100%" stop-color="#f0dfc9" />
+        </linearGradient>
+
+        <!-- Glowing yellow windows -->
+        <radialGradient id="win-glow" cx="50%" cy="46%" r="62%">
+          <stop offset="0%"   stop-color="#fffad4" />
+          <stop offset="52%"  stop-color="#ffdc70" />
+          <stop offset="100%" stop-color="#f0a835" />
+        </radialGradient>
+        <radialGradient id="win-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffd86b" stop-opacity="0.62" />
+          <stop offset="55%"  stop-color="#ffbc42" stop-opacity="0.18" />
+          <stop offset="100%" stop-color="#ffbc42" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="snow-spill" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"   stop-color="#ffe18c" stop-opacity="0.34" />
+          <stop offset="65%"  stop-color="#ffd06b" stop-opacity="0.10" />
+          <stop offset="100%" stop-color="#ffd06b" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- Dark chocolate doors & golden doorknobs -->
+        <linearGradient id="choc-door" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#6e3318" />
+          <stop offset="55%"  stop-color="#552510" />
+          <stop offset="100%" stop-color="#3e1909" />
+        </linearGradient>
+        <radialGradient id="knob-gold" cx="35%" cy="32%" r="68%">
+          <stop offset="0%"   stop-color="#fff3b5" />
+          <stop offset="60%"  stop-color="#f5c04f" />
+          <stop offset="100%" stop-color="#b97b1e" />
+        </radialGradient>
+
+        <!-- Layered gumdrop tree evergreen gradients -->
+        <radialGradient id="tree-tier-bottom" cx="38%" cy="32%" r="68%">
+          <stop offset="0%"   stop-color="#3ca468" />
+          <stop offset="58%"  stop-color="#277d4d" />
+          <stop offset="100%" stop-color="#195936" />
+        </radialGradient>
+        <radialGradient id="tree-tier-mid" cx="38%" cy="32%" r="68%">
+          <stop offset="0%"   stop-color="#48b576" />
+          <stop offset="58%"  stop-color="#2e8e58" />
+          <stop offset="100%" stop-color="#1e683f" />
+        </radialGradient>
+        <radialGradient id="tree-tier-top" cx="38%" cy="30%" r="68%">
+          <stop offset="0%"   stop-color="#58c485" />
+          <stop offset="58%"  stop-color="#379e63" />
+          <stop offset="100%" stop-color="#237447" />
+        </radialGradient>
+
+        <!-- Soft ground & house drop shadows -->
+        <filter id="house-shadow" x="-15%" y="-10%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0a2433" flood-opacity="0.32" />
+        </filter>
+        <filter id="title-glow" x="-15%" y="-30%" width="130%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id="soft-blur" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" />
+        </filter>
+
+        <!-- Candy cane silhouette mask for crisp red-and-white diagonal stripes -->
+        <mask id="candy-cane-mask">
+          <rect x="0" y="680" width="200" height="240" fill="#000" />
+          <path d="M 102 886 L 102 758 A 27 27 0 1 0 48 758 L 48 774"
+                fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+        </mask>
+      </defs>
+
+      <!-- 1. Night Sky & Ambient Glow (oversized to fill wide screens cleanly) -->
+      <g id="layer-sky">
+        <rect x="-1000" y="-450" width="3080" height="1980" fill="url(#sky-grad)" />
+        <ellipse cx="540" cy="760" rx="920" ry="380" fill="url(#horizon-glow)" />
+
+        <!-- Twinkling stars injected cleanly by script -->
+        <g id="stars-layer"></g>
+
+        <!-- Glowing Moon (positioned top-right with generous clearance from title) -->
+        <g id="moon" transform="translate(948, 110)">
+          <circle r="142" fill="url(#moon-aura-outer)" />
+          <circle r="84"  fill="url(#moon-aura-inner)" />
+          <circle r="43"  fill="url(#moon-disc)" />
+          <!-- Subtle handcrafted lunar craters -->
+          <circle cx="-13" cy="-9"  r="8.5" fill="#e5bc68" opacity="0.28" />
+          <circle cx="14"  cy="9"   r="11"  fill="#e0b45d" opacity="0.24" />
+          <circle cx="-4"  cy="17"  r="5.5" fill="#e5bc68" opacity="0.22" />
+          <circle cx="9"   cy="-16" r="4.5" fill="#fffdf6" opacity="0.45" />
+        </g>
+      </g>
+
+      <!-- 2. Header Title & Subtitle (clear of moon and stars) -->
+      <g id="layer-title">
+        <text x="540" y="109" text-anchor="middle" class="title-shadow" dy="3.5">Gingerbread Village</text>
+        <text x="540" y="109" text-anchor="middle" class="title-main" filter="url(#title-glow)">Gingerbread Village</text>
+        <text x="540" y="150" text-anchor="middle" class="title-sub">WARM HOUSES &#x00B7; SWEET ROOFS &#x00B7; FRESH SNOW</text>
+      </g>
+
+      <!-- 3. Snow-Covered Ground with Rounded Horizon & Layered Hills -->
+      <g id="layer-snow-hills">
+        <!-- Far rolling snow slopes peeking gently behind the main horizon -->
+        <ellipse cx="120" cy="1360" rx="1080" ry="620" fill="url(#snow-far)" opacity="0.78" />
+        <ellipse cx="960" cy="1370" rx="1080" ry="620" fill="url(#snow-far)" opacity="0.84" />
+
+        <!-- Primary rounded snow hill curving gracefully across the full width -->
+        <path d="M -1100,980 Q 540,565 2180,980 L 2180,1700 L -1100,1700 Z"
+              fill="url(#snow-main)" />
+
+        <!-- Soft highlights & continuous sculpted snowdrifts (seamless on wide screens) -->
+        <ellipse cx="540" cy="798" rx="680" ry="54" fill="url(#snow-drift)" opacity="0.72" />
+        <path d="M -1100,980 Q -260,910 300,948 T 1420,946 T 2180,988 L 2180,1700 L -1100,1700 Z"
+              fill="#e4f2fa" opacity="0.48" />
+        <path d="M -1100,1045 Q -120,982 480,1016 T 1560,1010 T 2180,1050 L 2180,1700 L -1100,1700 Z"
+              fill="#cde2ef" opacity="0.55" />
+
+        <!-- Subtle warm light pools reflected from the glowing houses onto the snow -->
+        <ellipse cx="224" cy="868" rx="115" ry="26" fill="url(#snow-spill)" />
+        <ellipse cx="538" cy="906" rx="168" ry="34" fill="url(#snow-spill)" />
+        <ellipse cx="854" cy="874" rx="125" ry="28" fill="url(#snow-spill)" />
+      </g>
+
+      <!-- 4. Gingerbread Houses (populated via clean modular SVG builder below) -->
+      <g id="layer-houses"></g>
+
+      <!-- 5. Foreground Props: Curved Candy Cane & Gumdrop Trees -->
+      <g id="layer-foreground">
+        <!-- Red-and-white striped candy cane with curved J-hook planted in the snow -->
+        <g id="candy-cane" transform="translate(0, 4) rotate(-4 102 886)">
+          <!-- Soft shadow in snow -->
+          <ellipse cx="96" cy="892" rx="28" ry="9" fill="#89aec4" opacity="0.52" />
+
+          <!-- Subtle outer edge rim behind the stripes so white stripes stay bright -->
+          <path d="M 102 886 L 102 758 A 27 27 0 1 0 48 758 L 48 774"
+                fill="none" stroke="#8a2c38" stroke-width="22.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.32" />
+
+          <!-- Candy cane striped body clipped cleanly by mask -->
+          <g mask="url(#candy-cane-mask)">
+            <!-- Bright snow-white candy base -->
+            <rect x="20" y="705" width="115" height="205" fill="#ffffff" />
+            <!-- Diagonal vivid candy-red stripes -->
+            <g transform="rotate(-34 78 812)" fill="#e63946">
+              <rect x="-30" y="650" width="220" height="13" />
+              <rect x="-30" y="676" width="220" height="13" />
+              <rect x="-30" y="702" width="220" height="13" />
+              <rect x="-30" y="728" width="220" height="13" />
+              <rect x="-30" y="754" width="220" height="13" />
+              <rect x="-30" y="780" width="220" height="13" />
+              <rect x="-30" y="806" width="220" height="13" />
+              <rect x="-30" y="832" width="220" height="13" />
+              <rect x="-30" y="858" width="220" height="13" />
+              <rect x="-30" y="884" width="220" height="13" />
+              <rect x="-30" y="910" width="220" height="13" />
+              <rect x="-30" y="936" width="220" height="13" />
+              <rect x="-30" y="962" width="220" height="13" />
+            </g>
+            <!-- Subtle cylindrical shading & specular gloss -->
+            <path d="M 107 886 L 107 758 A 32 32 0 1 0 43 758 L 43 774"
+                  fill="none" stroke="#5a151b" stroke-width="5.5" opacity="0.14" />
+            <path d="M 97 882 L 97 758 A 22 22 0 1 0 53 758 L 53 772"
+                  fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="0.72" />
+          </g>
+
+          <!-- Small snow mound tucking the candy cane into the ground -->
+          <ellipse cx="101" cy="891" rx="22" ry="7.5" fill="#f7fbff" />
+          <ellipse cx="99" cy="893" rx="16" ry="4.5" fill="#e2f0f8" opacity="0.65" />
+        </g>
+
+        <!-- Gumdrop trees (3 distinct sizes with colored ornaments) -->
+        <g id="layer-trees"></g>
+      </g>
+    </svg>
+
+    <!-- Smooth falling snow overlay -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      /** Create an SVG element with attributes in one concise call. */
+      function svgEl(tag, attrs = {}, parent = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [key, value] of Object.entries(attrs)) {
+          el.setAttribute(key, String(value));
+        }
+        if (parent) parent.appendChild(el);
+        return el;
+      }
+
+      /** Small deterministic PRNG so stars and initial snowfall always compose cleanly. */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* =======================================================================
+         1. Scattered Twinkling Stars
+         Covers the core 1080x1080 sky plus extended wings for wider screens,
+         keeping a clean quiet zone around the title text and glowing moon.
+         ======================================================================= */
+      function buildStars() {
+        const container = document.getElementById("stars-layer");
+        const rand = mulberry32(202612);
+
+        const isClearOfHeaderAndMoon = (x, y) => {
+          // Keep title & subtitle crisp and readable
+          if (x > 225 && x < 855 && y > 42 && y < 182) return false;
+          // Keep moon halo uncluttered
+          const dx = x - 948;
+          const dy = y - 110;
+          if (dx * dx + dy * dy < 120 * 120) return false;
+          return true;
+        };
+
+        // Hand-placed hero sparkle stars (4-point diamonds) for balanced composition
+        const sparkles = [
+          { x: 118, y: 122, s: 10.5, c: "#fff8df" },
+          { x: 214, y: 242, s: 8.5,  c: "#d8f2ff" },
+          { x: 356, y: 312, s: 7.5,  c: "#fff8df" },
+          { x: 742, y: 268, s: 9.8,  c: "#fff8df" },
+          { x: 868, y: 344, s: 7.8,  c: "#d8f2ff" },
+          { x: 162, y: 405, s: 7.2,  c: "#fff8df" },
+          { x: 640, y: 218, s: 7.2,  c: "#d8f2ff" },
+          { x: 992, y: 288, s: 8.5,  c: "#fff8df" },
+          // Extra wings for 1440x900+ desktop viewports
+          { x: -165, y: 175, s: 9.5, c: "#fff8df" },
+          { x: -84,  y: 355, s: 7.5, c: "#d8f2ff" },
+          { x: 1215, y: 210, s: 9.5, c: "#fff8df" },
+          { x: 1295, y: 390, s: 7.5, c: "#d8f2ff" }
+        ];
+
+        sparkles.forEach((st, idx) => {
+          const g = svgEl("g", {
+            class: "star-twinkle",
+            transform: `translate(${st.x}, ${st.y})`,
+            style: `--base-op: 0.95; --low-op: 0.42; --dur: ${(3.6 + (idx % 4) * 0.9).toFixed(1)}s; --delay: ${(-(idx * 0.7)).toFixed(1)}s;`
+          }, container);
+          svgEl("circle", { r: (st.s * 0.95).toFixed(1), fill: st.c, opacity: "0.22" }, g);
+          const s = st.s;
+          const inner = s * 0.25;
+          const d = `M 0 ${-s} L ${inner} ${-inner} L ${s} 0 L ${inner} ${inner} L 0 ${s} L ${-inner} ${inner} L ${-s} 0 L ${-inner} ${-inner} Z`;
+          svgEl("path", { d, fill: st.c }, g);
+        });
+
+        // Scattered pinpoint stars across core sky and wide desktop margins
+        const totalStars = 92;
+        for (let i = 0; i < totalStars; i++) {
+          const inCore = i < 60;
+          const x = inCore
+            ? 24 + rand() * 1032
+            : (rand() < 0.5 ? -560 + rand() * 540 : 1100 + rand() * 540);
+          const y = 20 + rand() * 560;
+
+          if (!isClearOfHeaderAndMoon(x, y)) continue;
+
+          const r = 1.0 + rand() * 1.9;
+          const baseOp = (0.35 + rand() * 0.55).toFixed(2);
+          const lowOp = (Number(baseOp) * 0.32).toFixed(2);
+          const fill = rand() < 0.65 ? "#fff6dc" : "#cbe9f8";
+
+          svgEl("circle", {
+            cx: x.toFixed(1),
+            cy: y.toFixed(1),
+            r: r.toFixed(2),
+            fill,
+            class: rand() < 0.6 ? "star-twinkle" : "",
+            opacity: baseOp,
+            style: `--base-op: ${baseOp}; --low-op: ${lowOp}; --dur: ${(3.2 + rand() * 4.2).toFixed(1)}s; --delay: ${(-rand() * 6).toFixed(1)}s;`
+          }, container);
+        }
+      }
+
+      /* =======================================================================
+         2. Gingerbread Houses Builder
+         Creates warm brown gingerbread walls, pitched snow-icing roofs with
+         organic dripping icing eaves, glowing yellow mullioned windows,
+         chocolate doors with golden doorknobs, and a creamy facade icing stripe.
+         ======================================================================= */
+      function buildDrippingEavePath(xLeft, xRight, yTop, dripHeights) {
+        const count = dripHeights.length;
+        const step = (xRight - xLeft) / count;
+        let d = `M ${xLeft.toFixed(1)} ${yTop.toFixed(1)}`;
+        for (let i = 0; i < count; i++) {
+          const x0 = xLeft + i * step;
+          const x1 = x0 + step;
+          const xm = x0 + step * 0.5;
+          const drip = dripHeights[i];
+          const valley = Math.max(4, drip * 0.28);
+          // Smooth scalloped hang-down icicle drip
+          d += ` C ${(x0 + step * 0.14).toFixed(1)} ${(yTop + drip * 0.92).toFixed(1)},`
+            +  ` ${(xm - step * 0.24).toFixed(1)} ${(yTop + drip).toFixed(1)},`
+            +  ` ${xm.toFixed(1)} ${(yTop + drip).toFixed(1)}`
+            +  ` C ${(xm + step * 0.24).toFixed(1)} ${(yTop + drip).toFixed(1)},`
+            +  ` ${(x1 - step * 0.14).toFixed(1)} ${(yTop + drip * 0.92).toFixed(1)},`
+            +  ` ${x1.toFixed(1)} ${(yTop + (i === count - 1 ? 0 : valley)).toFixed(1)}`;
+        }
+        return d;
+      }
+
+      function createGingerbreadHouse(cfg, parent) {
+        const {
+          cx, baseY, width, height, roofH, overhang,
+          hasChimney, hasAtticWindow, dripPattern, gumdropColor
+        } = cfg;
+
+        const left = cx - width / 2;
+        const right = cx + width / 2;
+        const wallTop = baseY - height;
+        const roofLeft = left - overhang;
+        const roofRight = right + overhang;
+        const peakY = wallTop - roofH;
+
+        const g = svgEl("g", { class: "gingerbread-house", filter: "url(#house-shadow)" }, parent);
+
+        // Ground shadow resting softly on the snow
+        svgEl("ellipse", {
+          cx,
+          cy: baseY + 5,
+          rx: width * 0.6,
+          ry: 13,
+          fill: "#87acc2",
+          opacity: "0.46"
+        }, g);
+
+        // Optional gingerbread chimney with snow cap and gentle smoke puffs
+        if (hasChimney) {
+          const chX = cx + width * 0.23;
+          const chY = peakY + roofH * 0.34;
+          const chW = 34;
+          const chH = 66;
+          const smokeGroup = svgEl("g", { class: "chimney-smoke" }, g);
+          [
+            { dx: 18, dy: -16, r: 9,  delay: "0s" },
+            { dx: 24, dy: -32, r: 12, delay: "-2.5s" },
+            { dx: 16, dy: -22, r: 10, delay: "-5.0s" }
+          ].forEach((p) => {
+            svgEl("circle", {
+              cx: chX + p.dx,
+              cy: chY + p.dy,
+              r: p.r,
+              fill: "#e7f3fa",
+              class: "smoke-puff",
+              style: `animation-delay: ${p.delay};`,
+              filter: "url(#soft-blur)"
+            }, smokeGroup);
+          });
+
+          svgEl("rect", {
+            x: chX, y: chY, width: chW, height: chH, rx: 4,
+            fill: "url(#gb-wall)", stroke: "#693216", "stroke-width": 3.5
+          }, g);
+          // Fluffy icing snow cap on chimney
+          svgEl("path", {
+            d: `M ${chX - 5} ${chY + 4} Q ${chX + chW * 0.25} ${chY - 10} ${chX + chW * 0.5} ${chY - 6} Q ${chX + chW * 0.8} ${chY - 11} ${chX + chW + 5} ${chY + 4} Q ${chX + chW + 2} ${chY + 13} ${chX + chW - 6} ${chY + 11} Q ${chX + chW * 0.5} ${chY + 16} ${chX + 6} ${chY + 11} Q ${chX - 3} ${chY + 13} ${chX - 5} ${chY + 4} Z`,
+            fill: "url(#icing-roof)", stroke: "#dfd0bc", "stroke-width": 1.2
+          }, g);
+        }
+
+        // Warm brown gingerbread wall body
+        svgEl("rect", {
+          x: left,
+          y: wallTop,
+          width,
+          height,
+          rx: 12,
+          fill: "url(#gb-wall)",
+          stroke: "#6a3216",
+          "stroke-width": 4.5
+        }, g);
+
+        // Subtle right-side warm shading for 3D depth
+        svgEl("rect", {
+          x: left + width * 0.66,
+          y: wallTop + 2,
+          width: width * 0.34 - 2,
+          height: height - 4,
+          rx: 8,
+          fill: "url(#gb-side-shade)"
+        }, g);
+
+        // Subtle baked-cookie speckling texture on the walls
+        const speckRand = mulberry32(Math.round(cx * 17));
+        for (let s = 0; s < 16; s++) {
+          const sx = left + 12 + speckRand() * (width - 24);
+          const sy = wallTop + 18 + speckRand() * (height - 32);
+          svgEl("circle", {
+            cx: sx.toFixed(1),
+            cy: sy.toFixed(1),
+            r: (1 + speckRand() * 1.4).toFixed(1),
+            fill: speckRand() > 0.5 ? "#e6aa72" : "#6f3618",
+            opacity: "0.24"
+          }, g);
+        }
+
+        // Recessed shadow band directly under the roof eaves
+        svgEl("rect", {
+          x: left + 3,
+          y: wallTop + 2,
+          width: width - 6,
+          height: 18,
+          fill: "#59260f",
+          opacity: "0.28"
+        }, g);
+
+        // ---- Facade Icing Stripe (spanning across each house front) ----
+        const doorW = Math.round(width * 0.245);
+        const doorH = Math.round(height * 0.405);
+        const doorTop = baseY - doorH;
+        const stripeY = doorTop - Math.round(height * 0.115);
+        const stripeH = Math.max(10, Math.round(height * 0.056));
+        const stripeInset = 10;
+
+        // Subtle shadow behind the piped icing stripe
+        svgEl("rect", {
+          x: left + stripeInset,
+          y: stripeY + 2.5,
+          width: width - stripeInset * 2,
+          height: stripeH,
+          rx: stripeH / 2,
+          fill: "#5b2810",
+          opacity: "0.3"
+        }, g);
+        // Creamy icing stripe
+        svgEl("rect", {
+          x: left + stripeInset,
+          y: stripeY,
+          width: width - stripeInset * 2,
+          height: stripeH,
+          rx: stripeH / 2,
+          fill: "url(#icing-stripe-grad)",
+          stroke: "#e4d1ba",
+          "stroke-width": 1.2
+        }, g);
+        // Delicate icing bead dots along the stripe for handmade royal-icing charm
+        const beadCount = Math.floor((width - 36) / 22);
+        const beadStep = (width - 38) / Math.max(1, beadCount - 1);
+        for (let b = 0; b < beadCount; b++) {
+          svgEl("circle", {
+            cx: (left + 19 + b * beadStep).toFixed(1),
+            cy: (stripeY + stripeH * 0.45).toFixed(1),
+            r: 2.2,
+            fill: "#ffffff",
+            opacity: "0.85"
+          }, g);
+        }
+
+        // ---- Glowing Yellow Windows with Crisp Mullions ----
+        const winW = Math.round(width * 0.215);
+        const winH = Math.round(height * 0.235);
+        const winY = wallTop + Math.round(height * 0.205);
+        const winOffsets = [
+          left + Math.round(width * 0.145),
+          right - Math.round(width * 0.145) - winW
+        ];
+
+        winOffsets.forEach((wx) => {
+          const wcx = wx + winW / 2;
+          const wcy = winY + winH / 2;
+
+          // Warm golden light halo around the window
+          svgEl("ellipse", {
+            cx: wcx,
+            cy: wcy,
+            rx: winW * 0.95,
+            ry: winH * 0.92,
+            fill: "url(#win-halo)",
+            class: "window-bloom"
+          }, g);
+
+          // Window pane
+          svgEl("rect", {
+            x: wx,
+            y: winY,
+            width: winW,
+            height: winH,
+            rx: 5,
+            fill: "url(#win-glow)",
+            stroke: "#6a3414",
+            "stroke-width": 3.8
+          }, g);
+
+          // Subtle warm glass highlight
+          svgEl("rect", {
+            x: wx + 4,
+            y: winY + 4,
+            width: winW * 0.34,
+            height: winH * 0.3,
+            rx: 2,
+            fill: "#ffffff",
+            opacity: "0.42"
+          }, g);
+
+          // Cross-bar mullions (vertical + horizontal)
+          svgEl("line", {
+            x1: wcx, y1: winY + 1, x2: wcx, y2: winY + winH - 1,
+            stroke: "#6a3414", "stroke-width": 3.4
+          }, g);
+          svgEl("line", {
+            x1: wx + 1, y1: wcy, x2: wx + winW - 1, y2: wcy,
+            stroke: "#6a3414", "stroke-width": 3.4
+          }, g);
+
+          // Creamy icing windowsill
+          svgEl("rect", {
+            x: wx - 4,
+            y: winY + winH - 1,
+            width: winW + 8,
+            height: 7,
+            rx: 3.5,
+            fill: "#fff9f0",
+            stroke: "#dfd0bc",
+            "stroke-width": 1
+          }, g);
+        });
+
+        // ---- Chocolate Door with Golden Doorknob ----
+        const doorX = cx - doorW / 2;
+        const doorArchR = Math.round(doorW * 0.42);
+        const doorPath = `M ${doorX} ${baseY} L ${doorX} ${doorTop + doorArchR} Q ${doorX} ${doorTop} ${cx} ${doorTop} Q ${doorX + doorW} ${doorTop} ${doorX + doorW} ${doorTop + doorArchR} L ${doorX + doorW} ${baseY} Z`;
+
+        // Creamy icing doorframe arch trim
+        svgEl("path", {
+          d: doorPath,
+          fill: "none",
+          stroke: "#fff6ea",
+          "stroke-width": 7,
+          "stroke-linejoin": "round"
+        }, g);
+
+        // Rich dark chocolate door panel
+        svgEl("path", {
+          d: doorPath,
+          fill: "url(#choc-door)",
+          stroke: "#361507",
+          "stroke-width": 3.2,
+          "stroke-linejoin": "round"
+        }, g);
+
+        // Subtle recessed inner door groove
+        svgEl("rect", {
+          x: doorX + 7,
+          y: doorTop + doorArchR * 0.65,
+          width: doorW - 14,
+          height: doorH - doorArchR * 0.65 - 8,
+          rx: 5,
+          fill: "none",
+          stroke: "#7d3e20",
+          "stroke-width": 1.6,
+          opacity: "0.45"
+        }, g);
+
+        // Small gleaming golden doorknob
+        const knobX = doorX + doorW - Math.max(10, doorW * 0.22);
+        const knobY = doorTop + doorH * 0.56;
+        const knobR = Math.max(4.2, width * 0.02);
+        svgEl("circle", { cx: knobX, cy: knobY + 1, r: knobR, fill: "#280e04", opacity: "0.45" }, g);
+        svgEl("circle", { cx: knobX, cy: knobY, r: knobR, fill: "url(#knob-gold)", stroke: "#8a5610", "stroke-width": 0.9 }, g);
+        svgEl("circle", { cx: knobX - knobR * 0.3, cy: knobY - knobR * 0.3, r: knobR * 0.28, fill: "#ffffff", opacity: "0.85" }, g);
+
+        // ---- Pitched Icing Roof with Clearly Visible Dripping Icing ----
+        // Subtle dark gingerbread eave backing behind the snow roof
+        svgEl("polygon", {
+          points: `${roofLeft - 2},${wallTop + 10} ${cx},${peakY - 4} ${roofRight + 2},${wallTop + 10}`,
+          fill: "url(#gb-gable-dark)"
+        }, g);
+
+        // Thick pitched icing roof + scalloped dripping icing eaves as one closed shape
+        const eaveY = wallTop + 6;
+        const dripPath = buildDrippingEavePath(roofLeft, roofRight, eaveY, dripPattern);
+        const closedRoofD = `${dripPath} L ${roofRight.toFixed(1)} ${(eaveY - 4).toFixed(1)} L ${cx.toFixed(1)} ${peakY.toFixed(1)} L ${roofLeft.toFixed(1)} ${(eaveY - 4).toFixed(1)} Z`;
+
+        // Soft cast shadow under the icing drips so they pop crisply against the brown wall
+        svgEl("path", {
+          d: closedRoofD,
+          transform: "translate(0, 4)",
+          fill: "#5b2810",
+          opacity: "0.34"
+        }, g);
+
+        // Main fluffy snow/icing roof
+        svgEl("path", {
+          d: closedRoofD,
+          fill: "url(#icing-roof)",
+          stroke: "#dfccb5",
+          "stroke-width": 2.2,
+          "stroke-linejoin": "round"
+        }, g);
+
+        // Bright snow ridge highlight along left slope for volume
+        svgEl("path", {
+          d: `M ${(roofLeft + 14).toFixed(1)} ${(eaveY - 5).toFixed(1)} L ${cx.toFixed(1)} ${(peakY + 7).toFixed(1)}`,
+          stroke: "#ffffff",
+          "stroke-width": 5,
+          "stroke-linecap": "round",
+          opacity: "0.75"
+        }, g);
+
+        // Decorative royal-icing scalloped garland & candy dot near gable peak
+        if (hasAtticWindow) {
+          const awY = peakY + roofH * 0.62;
+          const awR = 21;
+          svgEl("circle", { cx, cy: awY, r: awR * 1.9, fill: "url(#win-halo)", class: "window-bloom" }, g);
+          svgEl("circle", { cx, cy: awY, r: awR + 4, fill: "#8c4a22" }, g);
+          svgEl("circle", { cx, cy: awY, r: awR, fill: "url(#win-glow)", stroke: "#6a3414", "stroke-width": 3.4 }, g);
+          svgEl("line", { x1: cx, y1: awY - awR + 1, x2: cx, y2: awY + awR - 1, stroke: "#6a3414", "stroke-width": 3.0 }, g);
+          svgEl("line", { x1: cx - awR + 1, y1: awY, x2: cx + awR - 1, y2: awY, stroke: "#6a3414", "stroke-width": 3.0 }, g);
+        }
+
+        // Tiny festive candy gumdrop crowning the roof apex
+        svgEl("circle", { cx, cy: peakY - 4, r: 7.5, fill: gumdropColor, stroke: "#fff7ec", "stroke-width": 2 }, g);
+        svgEl("circle", { cx: cx - 2.2, cy: peakY - 6.2, r: 2.2, fill: "#ffffff", opacity: "0.78" }, g);
+
+        // Small cozy snow bank hugging the base corners of the house
+        svgEl("ellipse", { cx: left + 18, cy: baseY + 2, rx: 28, ry: 7.5, fill: "#f7fbff" }, g);
+        svgEl("ellipse", { cx: right - 18, cy: baseY + 2, rx: 28, ry: 7.5, fill: "#f7fbff" }, g);
+      }
+
+      /* =======================================================================
+         3. Gumdrop Trees Builder
+         Green layered evergreen blobs adorned with glossy colorful ornaments.
+         ======================================================================= */
+      function createGumdropTree(cfg, parent) {
+        const { cx, baseY, scale, ornaments } = cfg;
+        const g = svgEl("g", { class: "gumdrop-tree" }, parent);
+
+        // Soft snow shadow beneath tree
+        svgEl("ellipse", {
+          cx,
+          cy: baseY + 4 * scale,
+          rx: 52 * scale,
+          ry: 13 * scale,
+          fill: "#84a9c0",
+          opacity: "0.48"
+        }, g);
+
+        // Three lush rounded evergreen gumdrop tiers (bottom -> middle -> top)
+        const tiers = [
+          { cy: baseY - 36 * scale, rx: 48 * scale, ry: 44 * scale, fill: "url(#tree-tier-bottom)" },
+          { cy: baseY - 82 * scale, rx: 38 * scale, ry: 36 * scale, fill: "url(#tree-tier-mid)" },
+          { cy: baseY - 120 * scale, rx: 27 * scale, ry: 27 * scale, fill: "url(#tree-tier-top)" }
+        ];
+
+        tiers.forEach((t) => {
+          svgEl("ellipse", {
+            cx,
+            cy: t.cy,
+            rx: t.rx,
+            ry: t.ry,
+            fill: t.fill,
+            stroke: "#164f30",
+            "stroke-width": 2.2
+          }, g);
+
+          // Soft frosty snow sheen on the upper crown of each tier
+          svgEl("path", {
+            d: `M ${(cx - t.rx * 0.52).toFixed(1)} ${(t.cy - t.ry * 0.56).toFixed(1)} Q ${cx.toFixed(1)} ${(t.cy - t.ry * 0.94).toFixed(1)} ${(cx + t.rx * 0.45).toFixed(1)} ${(t.cy - t.ry * 0.60).toFixed(1)}`,
+            fill: "none",
+            stroke: "#e9f8ff",
+            "stroke-width": (4.5 * scale).toFixed(1),
+            "stroke-linecap": "round",
+            opacity: "0.45"
+          }, g);
+        });
+
+        // Bright glossy colored gumdrop ornaments
+        ornaments.forEach((o) => {
+          const ox = cx + o.dx * scale;
+          const oy = baseY + o.dy * scale;
+          const r = (o.r || 7.2) * scale;
+          // Shadow under ornament
+          svgEl("circle", { cx: ox, cy: oy + 1.5, r, fill: "#0e3b22", opacity: "0.35" }, g);
+          // Colored gumdrop sphere
+          svgEl("circle", { cx: ox, cy: oy, r, fill: o.color, stroke: "#ffffff", "stroke-width": 1.1, "stroke-opacity": "0.55" }, g);
+          // Glossy specular dot
+          svgEl("circle", { cx: ox - r * 0.3, cy: oy - r * 0.3, r: r * 0.32, fill: "#ffffff", opacity: "0.88" }, g);
+        });
+
+        // Tiny glowing star / golden gumdrop topper
+        const topY = baseY - 149 * scale;
+        svgEl("circle", { cx, cy: topY, r: 7.5 * scale, fill: "#ffd566", stroke: "#fff8db", "stroke-width": 1.6 }, g);
+        svgEl("circle", { cx: cx - 2 * scale, cy: topY - 2 * scale, r: 2.3 * scale, fill: "#ffffff", opacity: "0.9" }, g);
+      }
+
+      /* =======================================================================
+         4. Assemble the Village Composition
+         ======================================================================= */
+      function buildVillage() {
+        buildStars();
+
+        const housesLayer = document.getElementById("layer-houses");
+        // Small left house, medium right house, and grand centerpiece house
+        // (drawn so the grand centerpiece sits naturally forward in depth)
+        createGingerbreadHouse({
+          cx: 224,
+          baseY: 850,
+          width: 186,
+          height: 158,
+          roofH: 98,
+          overhang: 22,
+          hasChimney: false,
+          hasAtticWindow: false,
+          gumdropColor: "#e63946",
+          dripPattern: [14, 22, 13, 24, 15, 21, 13, 23, 15]
+        }, housesLayer);
+
+        createGingerbreadHouse({
+          cx: 854,
+          baseY: 856,
+          width: 214,
+          height: 184,
+          roofH: 112,
+          overhang: 25,
+          hasChimney: false,
+          hasAtticWindow: false,
+          gumdropColor: "#6ec6ec",
+          dripPattern: [16, 25, 14, 27, 17, 24, 13, 26, 16, 22]
+        }, housesLayer);
+
+        createGingerbreadHouse({
+          cx: 538,
+          baseY: 884,
+          width: 274,
+          height: 236,
+          roofH: 148,
+          overhang: 30,
+          hasChimney: true,
+          hasAtticWindow: true,
+          gumdropColor: "#ffd166",
+          dripPattern: [20, 34, 18, 36, 22, 32, 16, 38, 20, 33, 18, 29]
+        }, housesLayer);
+
+        // Three differently sized gumdrop trees framing the houses
+        const treesLayer = document.getElementById("layer-trees");
+        createGumdropTree({
+          cx: 368,
+          baseY: 924,
+          scale: 1.02,
+          ornaments: [
+            { dx: -22, dy: -26, color: "#e8424f", r: 7.4 },
+            { dx:  18, dy: -20, color: "#ffd166", r: 7.0 },
+            { dx:  -4, dy: -52, color: "#6ec6ec", r: 7.2 },
+            { dx:  20, dy: -78, color: "#ff8fab", r: 6.8 },
+            { dx: -18, dy: -88, color: "#ffd166", r: 6.6 },
+            { dx:   5, dy: -116, color: "#e8424f", r: 6.4 }
+          ]
+        }, treesLayer);
+
+        createGumdropTree({
+          cx: 710,
+          baseY: 932,
+          scale: 0.88,
+          ornaments: [
+            { dx: -19, dy: -24, color: "#6ec6ec", r: 7.2 },
+            { dx:  18, dy: -30, color: "#e8424f", r: 7.4 },
+            { dx:   2, dy: -58, color: "#ffd166", r: 7.0 },
+            { dx: -16, dy: -86, color: "#ff8fab", r: 6.8 },
+            { dx:  12, dy: -112, color: "#6ec6ec", r: 6.4 }
+          ]
+        }, treesLayer);
+
+        createGumdropTree({
+          cx: 1008,
+          baseY: 894,
+          scale: 0.78,
+          ornaments: [
+            { dx: -18, dy: -26, color: "#ffd166", r: 7.2 },
+            { dx:  16, dy: -22, color: "#ff8fab", r: 7.0 },
+            { dx:  -4, dy: -66, color: "#e8424f", r: 7.0 },
+            { dx:  14, dy: -94, color: "#6ec6ec", r: 6.5 },
+            { dx: -10, dy: -116, color: "#ffd166", r: 6.2 }
+          ]
+        }, treesLayer);
+      }
+
+      /* =======================================================================
+         5. Gentle Falling Snow Canvas Animation
+         Smooth requestAnimationFrame snowfall with layered depth, gentle drift,
+         and full HiDPI clarity across every viewport size.
+         ======================================================================= */
+      function initSnowfall() {
+        const canvas = document.getElementById("snow-canvas");
+        const ctx = canvas.getContext("2d");
+        const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const rand = mulberry32(90210);
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const flakeCount = 115;
+        const flakes = [];
+
+        function seedFlakes() {
+          flakes.length = 0;
+          for (let i = 0; i < flakeCount; i++) {
+            const depth = rand(); // 0 = distant tiny flake, 1 = close soft flake
+            flakes.push({
+              x: rand() * width,
+              y: rand() * height,
+              r: 1.3 + depth * 3.1,
+              speedY: 16 + depth * 36,
+              driftAmp: 10 + depth * 22,
+              driftFreq: 0.45 + rand() * 0.85,
+              phase: rand() * Math.PI * 2,
+              alpha: 0.32 + depth * 0.56
+            });
+          }
+        }
+
+        function resize() {
+          const prevW = width || 1;
+          const prevH = height || 1;
+          width = window.innerWidth;
+          height = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          if (flakes.length === 0) {
+            seedFlakes();
+          } else {
+            // Preserve flake positions proportionally on window resize
+            const sx = width / prevW;
+            const sy = height / prevH;
+            for (const f of flakes) {
+              f.x *= sx;
+              f.y *= sy;
+            }
+          }
+        }
+
+        function draw(elapsedSec) {
+          ctx.clearRect(0, 0, width, height);
+          for (const f of flakes) {
+            const drawX = f.x + Math.sin(elapsedSec * f.driftFreq + f.phase) * f.driftAmp;
+            if (f.r > 2.8) {
+              // Soft glowing bokeh edge for closer foreground snowflakes
+              const grad = ctx.createRadialGradient(drawX, f.y, 0, drawX, f.y, f.r * 1.45);
+              grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`);
+              grad.addColorStop(0.55, `rgba(235, 248, 255, ${(f.alpha * 0.55).toFixed(2)})`);
+              grad.addColorStop(1, "rgba(235, 248, 255, 0)");
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(drawX, f.y, f.r * 1.45, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(drawX, f.y, f.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        if (reducedMotion) {
+          draw(0);
+          return;
+        }
+
+        let lastTs = performance.now();
+        function frame(now) {
+          const dt = Math.min((now - lastTs) / 1000, 0.1);
+          lastTs = now;
+          const elapsedSec = now / 1000;
+
+          for (const f of flakes) {
+            f.y += f.speedY * dt;
+            f.x += 5.5 * dt; // subtle winter breeze
+            if (f.y > height + f.r * 2) {
+              f.y = -f.r * 2;
+              f.x = Math.random() * width;
+            }
+            if (f.x > width + 36) {
+              f.x = -36;
+            }
+          }
+
+          draw(elapsedSec);
+          window.requestAnimationFrame(frame);
+        }
+
+        window.requestAnimationFrame(frame);
+      }
+
+      buildVillage();
+      initSnowfall();
+    })();
+  </script>
 </body>
 </html>
